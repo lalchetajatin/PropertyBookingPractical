@@ -1,0 +1,95 @@
+@host = http://localhost:5250
+
+# Sample requests for the Property Showing Booking API.
+# Run them in order. Adjust ids if your database already has data.
+
+### Create a showing slot (startsAt must be in the future)
+POST {{host}}/slots
+Content-Type: application/json
+
+{
+  "propertyId": 1,
+  "startsAt": "2027-01-01T10:00:00Z",
+  "durationMinutes": 30,
+  "capacity": 5
+}
+
+### List slots for a property (with seats remaining)
+GET {{host}}/slots?propertyId=1&page=1&pageSize=10
+Accept: application/json
+
+### Book slot 1
+POST {{host}}/slots/1/bookings
+Content-Type: application/json
+
+{
+  "renterEmail": "renter@example.com",
+  "partySize": 2
+}
+
+### Same renter books again -> 409 (one active booking per slot)
+POST {{host}}/slots/1/bookings
+Content-Type: application/json
+
+{
+  "renterEmail": "renter@example.com",
+  "partySize": 1
+}
+
+### Party too large for remaining seats -> 409
+POST {{host}}/slots/1/bookings
+Content-Type: application/json
+
+{
+  "renterEmail": "big.party@example.com",
+  "partySize": 6
+}
+
+### Renter tries to mark Attended -> 403 (owner only)
+POST {{host}}/bookings/1/transitions
+Content-Type: application/json
+
+{
+  "to": "Attended",
+  "reason": "Trying to mark myself attended",
+  "actor": "renter"
+}
+
+### Cancel booking 1 (before the slot starts)
+POST {{host}}/bookings/1/transitions
+Content-Type: application/json
+
+{
+  "to": "Cancelled",
+  "reason": "Plans changed",
+  "actor": "renter"
+}
+
+### Cancel again -> 409 (Cancelled is final)
+POST {{host}}/bookings/1/transitions
+Content-Type: application/json
+
+{
+  "to": "Cancelled",
+  "reason": "Second attempt",
+  "actor": "renter"
+}
+
+### Booking history
+GET {{host}}/bookings/1/history
+Accept: application/json
+
+### Invalid input -> 400 (capacity above 20)
+POST {{host}}/slots
+Content-Type: application/json
+
+{
+  "propertyId": 1,
+  "startsAt": "2027-01-01T12:00:00Z",
+  "durationMinutes": 30,
+  "capacity": 50
+}
+
+### Missing booking -> 404
+GET {{host}}/bookings/999999/history
+Accept: application/json

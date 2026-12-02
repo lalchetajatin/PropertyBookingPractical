@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local SQLite database (recreated on startup)
+*.db
+*.db-shm
+*.db-wal
+
+# Test results
+TestResults/
